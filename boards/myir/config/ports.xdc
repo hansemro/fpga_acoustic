@@ -79,29 +79,35 @@ set_property IOSTANDARD LVCMOS33 [get_ports {M_DATA[*]}]
 
 # 31,  D30
 # MIC M31, D30 - IO_B34_LN15 (BANK 34)
-set_property PACKAGE_PIN U20 [get_ports M_DATA[3]]
+# set_property PACKAGE_PIN U20 [get_ports M_DATA[3]]
 
 # 28,  D28
 # MIC M28, D28 - IO_B13_LN16 (BANK 13)
-set_property PACKAGE_PIN W9  [get_ports M_DATA[0]]
+#set_property PACKAGE_PIN W9  [get_ports M_DATA[0]]
 
 # 25, D24
 # MIC M25, D24 - IO_B13_LP13 (BANK 13)
-set_property PACKAGE_PIN Y7 [get_ports M_DATA[4]]
+#set_property PACKAGE_PIN Y7 [get_ports M_DATA[4]]
 
 # 22, D22
 # MIC M22, D22 - IO_B13_LN13 (BANK 13)
-set_property PACKAGE_PIN Y6  [get_ports M_DATA[1]]
+#set_property PACKAGE_PIN Y6  [get_ports M_DATA[1]]
 
 # 19, D18
 # MIC M19, D18 - IO_B34_LP21 (BANK 34)
-set_property PACKAGE_PIN V17 [get_ports M_DATA[5]]
+#set_property PACKAGE_PIN V17 [get_ports M_DATA[5]]
 
 # 34. D34
 # MIC M34, D34 - IO_B34_LP24 (BANK 34)
-set_property PACKAGE_PIN P15 [get_ports M_DATA[2]]
+#set_property PACKAGE_PIN P15 [get_ports M_DATA[2]]
 
-
+# line of mics M33 (DATA D32), M14 (Data D14) and M28 (Data D28)
+# MIC M32, D32 - IO_B34_LN18 (BANK 34) VDD
+set_property PACKAGE_PIN R17 [get_ports M_DATA[0]]
+# # D14 - IO_B34_LP15 (BANK 34)
+set_property PACKAGE_PIN T20 [get_ports M_DATA[1]]
+# # MIC M29, D28 - IO_B13_LN16 (BANK 13) GND
+set_property PACKAGE_PIN W9  [get_ports M_DATA[2]]
 
 # # MIC M20, D20 - IO_B34_LP20 (BANK 34) VDD
 # set_property PACKAGE_PIN T17 [get_ports M_DATA[0]]

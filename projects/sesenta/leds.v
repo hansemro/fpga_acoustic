@@ -21,12 +21,9 @@ module leds (
       end else begin
         // shine the geometry of mics, 31, 28, 25, 19, 34, 22. for recording
         case (led_num)
-            8'd28,
-            8'd31,
-            8'd34,
-            8'd40,
-            8'd25,
-            8'd37: led_rgb_data <= 24'h00_0f_00;  // same statement for all
+            8'(59-33),
+            8'(59-14),
+            8'(59-28): led_rgb_data <= 24'h00_0f_00;  // same statement for all
             default: led_rgb_data <= 24'h00_00_0f; // default (off8
         endcase
         led_num <= led_num + 1;

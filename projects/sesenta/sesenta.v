@@ -43,7 +43,7 @@ module sesenta (
     output M0_CLK,
     output M1_CLK,
     output M2_CLK,
-    input [5:0] M_DATA,
+    input [2:0] M_DATA,
     output LEDS,
     output SYNC_IN,
     output SYNC_OUT
@@ -108,12 +108,12 @@ module sesenta (
     reg_mics_data[0*16+:16] <= delayed_pcm_data_0;  // M31
     reg_mics_data[1*16+:16] <= delayed_pcm_data_1;  // M28
     reg_mics_data[2*16+:16] <= delayed_pcm_data_2;  // M25
-    reg_mics_data2[0*16+:16] <= delayed_pcm_data_3; // M22
-    reg_mics_data2[1*16+:16] <= delayed_pcm_data_4; // M19
-    reg_mics_data2[2*16+:16] <= delayed_pcm_data_5; // M34
+    // reg_mics_data2[0*16+:16] <= delayed_pcm_data_3; // M22
+    // reg_mics_data2[1*16+:16] <= delayed_pcm_data_4; // M19
+    // reg_mics_data2[2*16+:16] <= delayed_pcm_data_5; // M34
     // Keep remaining microphone data unchanged
-    reg_mics_data[255:48] <= mics_data[255:48];
-    reg_mics_data2[255:48] <= mics_data2[255:48];
+    // reg_mics_data[255:48] <= mics_data[255:48];
+    // reg_mics_data2[255:48] <= mics_data2[255:48];
     pcm_valid <= mics_data_valid;
   end
   assign mics_data_dbg  = reg_mics_data;
@@ -127,7 +127,7 @@ module sesenta (
   ) cic_stage (
       .clk(clk),
       .rst(~rst),
-      .pdm_clk(pdm_clk),
+      .pdm_clk(~pdm_clk),
       .pdm_data(M_DATA[0]),
       .pcm_valid(mics_data_valid),
       .pcm_data(mics_data[0*16+:16]),
@@ -135,44 +135,74 @@ module sesenta (
       .sample_count()
   );
 
-  genvar i;
-  genvar j, idx;
-  generate
-    for (i = 1; i < 3; i = i + 1) begin : pdms_gen_pose
-      cic_decimator #(
-          .DATA_WIDTH(CIC_DATA_WIDTH),
-          .CIC_STAGES(4),
-          .CIC_DECIMATION(50)
-      ) cic_stage (
-          .clk(clk),
-          .rst(~rst),
-          .pdm_clk(pdm_clk),
-          .pdm_data(M_DATA[i]),
-          .pcm_valid(),
-          .pcm_data(mics_data[i*16+:16]),
-          .overflow(cic_overflow[i]),
-          .sample_count()
-      );
-    end
-  endgenerate
-  generate
-    for (j = 0; j < 3; j = j + 1) begin : pdms_gen_nege
-      cic_decimator #(
-          .DATA_WIDTH(CIC_DATA_WIDTH),
-          .CIC_STAGES(4),
-          .CIC_DECIMATION(64)
-      ) cic_stage (
-          .clk(clk),
-          .rst(~rst),
-          .pdm_clk(~pdm_clk),
-          .pdm_data(M_DATA[j+3]),
-          .pcm_valid(),
-          .pcm_data(mics_data2[j*16+:16]),
-          .overflow(cic_overflow2[j]),
-          .sample_count()
-      );
-    end
-  endgenerate
+  cic_decimator #(
+      .DATA_WIDTH(CIC_DATA_WIDTH),
+      .CIC_STAGES(4),
+      .CIC_DECIMATION(50)
+  ) cic_stage (
+      .clk(clk),
+      .rst(~rst),
+      .pdm_clk(pdm_clk),
+      .pdm_data(M_DATA[1]),
+      .pcm_valid(mics_data_valid),
+      .pcm_data(mics_data[1*16+:16]),
+      .overflow(cic_overflow[0]),
+      .sample_count()
+  );
+
+  cic_decimator #(
+      .DATA_WIDTH(CIC_DATA_WIDTH),
+      .CIC_STAGES(4),
+      .CIC_DECIMATION(50)
+  ) cic_stage (
+      .clk(clk),
+      .rst(~rst),
+      .pdm_clk(pdm_clk),
+      .pdm_data(M_DATA[2]),
+      .pcm_valid(mics_data_valid),
+      .pcm_data(mics_data[2*16+:16]),
+      .overflow(cic_overflow[0]),
+      .sample_count()
+  );
+
+  //genvar i;
+  //genvar j, idx;
+  //generate
+  //  for (i = 1; i < 3; i = i + 1) begin : pdms_gen_pose
+  //    cic_decimator #(
+  //        .DATA_WIDTH(CIC_DATA_WIDTH),
+  //        .CIC_STAGES(4),
+  //        .CIC_DECIMATION(50)
+  //    ) cic_stage (
+  //        .clk(clk),
+  //        .rst(~rst),
+  //        .pdm_clk(pdm_clk),
+  //        .pdm_data(M_DATA[i]),
+  //        .pcm_valid(),
+  //        .pcm_data(mics_data[i*16+:16]),
+  //        .overflow(cic_overflow[i]),
+  //        .sample_count()
+  //    );
+  //  end
+  //endgenerate
+  //generate
+  //  for (j = 0; j < ; j = j + 1) begin : pdms_gen_nege
+  //    cic_decimator #(
+  //        .DATA_WIDTH(CIC_DATA_WIDTH),
+  //        .CIC_STAGES(4),
+  //        .CIC_DECIMATION(64)
+  //    ) cic_stage (
+  //        .clk(clk),
+  //        .rst(~rst),
+  //        .pdm_clk(~pdm_clk),
+  //        .pdm_data(M_DATA[j+3]),
+  //        .pcm_valid(),
+  //        .pcm_data(mics_data2[j*16+:16]),
+  //        .overflow(cic_overflow2[j]),
+  //        .sample_count()
+  //    );
+  //  end
+  //endgenerate
 
   ila_0 ila_bram (
       .clk(clk),  // input wire clk
@@ -189,9 +219,6 @@ module sesenta (
   wire [15:0] delayed_pcm_data_0;
   wire [15:0] delayed_pcm_data_1;
   wire [15:0] delayed_pcm_data_2;
-  wire [15:0] delayed_pcm_data_3;
-  wire [15:0] delayed_pcm_data_4;
-  wire [15:0] delayed_pcm_data_5;
 
   // Delay module instance
   // Maps to microphones: M31, M28, M25, M22, M19, M34
@@ -202,15 +229,9 @@ module sesenta (
     .pcm_data_0(mics_data[0*16+:16]),   // M31
     .pcm_data_1(mics_data[1*16+:16]),   // M28
     .pcm_data_2(mics_data[2*16+:16]),   // M25
-    .pcm_data_3(mics_data2[0*16+:16]),  // M22
-    .pcm_data_4(mics_data2[1*16+:16]),  // M19
-    .pcm_data_5(mics_data2[2*16+:16]),  // M34
     .delayed_pcm_data_0(delayed_pcm_data_0),
     .delayed_pcm_data_1(delayed_pcm_data_1),
-    .delayed_pcm_data_2(delayed_pcm_data_2),
-    .delayed_pcm_data_3(delayed_pcm_data_3),
-    .delayed_pcm_data_4(delayed_pcm_data_4),
-    .delayed_pcm_data_5(delayed_pcm_data_5)
+    .delayed_pcm_data_2(delayed_pcm_data_2)
   );
 
   system system_i (

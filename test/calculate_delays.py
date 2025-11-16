@@ -5,8 +5,21 @@ SAMPLING_FREQ = 48000
 SYSTEM_CLOCK = 120e6
 SOURCE_HEIGHT = 0.15  # mts (15 cm above mict s)
 
-# hexagon  on RED leds
+# 3-element line
+selected_mics_mm = {
+    33: (-10.000000 ,51.9615),
+    14: (-30.000000, 17.3205),
+    28: (-50.000000, -17.3205)
+}
+
 selected_mics = {
+    33: (-0.010 , 0.0519),
+    14: (-0.030, 0.0173),
+    28: (-0.050, -0.017)
+}
+
+# hexagon  on RED leds
+selected_mics_hexagon = {
     31: (-0.040, 0.0346),   # (-40.0, 34.6) mm
     28: (-0.050, -0.0173),  # (-50.0, -17.3) mm
     25: (-0.010, -0.052),   # (-10.0, -52.0) mm
